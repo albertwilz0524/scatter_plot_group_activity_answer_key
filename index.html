@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistics Activity Answer Key</title>
+    <!-- Load Chart.js from CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --bg: #f5f6fa;
+            --text: #2d3436;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--bg);
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 30px;
+        }
+
+        .controls {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #ecf0f1;
+            border-radius: 8px;
+        }
+
+        select {
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 5px;
+            border: 1px solid #bdc3c7;
+            cursor: pointer;
+        }
+
+        .scenario-box {
+            background: #e8f4f8;
+            padding: 15px;
+            border-left: 5px solid var(--secondary);
+            margin-bottom: 25px;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media(min-width: 768px) {
+            .grid-layout {
+                grid-template-columns: 1fr 1fr;
+            }
+            .full-width {
+                grid-column: span 2;
+            }
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        tr:nth-child(even) {background-color: #f2f2f2;}
+        
+        tr.sum-row {
+            background-color: #34495e;
+            color: white;
+            font-weight: bold;
+        }
+
+        .formula-box {
+            background: #fff;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+
+        .fraction {
+            display: inline-block;
+            text-align: center;
+            vertical-align: middle;
+            margin: 0 5px;
+        }
+
+        .fraction > span {
+            display: block;
+            padding: 2px;
+        }
+
+        .fraction span.bottom {
+            border-top: 2px solid black;
+        }
+
+        .result-card {
+            background: white;
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .r-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+
+        .interpretation {
+            font-size: 1.2em;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        /* Color coding for interpretation */
+        .strong-pos { color: #27ae60; }
+        .mod-pos { color: #2ecc71; }
+        .weak-pos { color: #f1c40f; }
+        .no-assoc { color: #95a5a6; }
+        .weak-neg { color: #e67e22; }
+        .mod-neg { color: #d35400; }
+        .strong-neg { color: #c0392b; }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Group Activity Answer Key</h1>
+    
+    <div class="controls">
+        <label for="groupSelect"><strong>Select Group Data Set:</strong></label><br><br>
+        <select id="groupSelect" onchange="loadGroup()">
+            <option value="1">Group 1: Load Amount vs Days Lasted</option>
+            <option value="2">Group 2: Days Absent vs Grade</option>
+            <option value="3">Group 3: Temp vs Sales</option>
+            <option value="4">Group 4: Heart Rate vs Score</option>
+            <option value="5">Group 5: Hours Studied vs Score</option>
+            <option value="6">Group 6: Phone Age vs Price</option>
+        </select>
+    </div>
+
+    <div id="content" class="grid-layout">
+        <!-- Dynamic Content will be injected here -->
+    </div>
+</div>
+
+<script>
+    // Data Sets transcribed from the PDF
+    const db = {
+        1: {
+            title: "Group 1",
+            scenario: "The table shows the amount of load loaded (in Pesos) and how many days it lasted.",
+            xLabel: "Load Amount (₱)",
+            yLabel: "Days Lasted",
+            data: [
+                {x: 62, y: 4}, {x: 112, y: 6}, {x: 126, y: 8}, {x: 168, y: 11}, 
+                {x: 197, y: 13}, {x: 210, y: 14}, {x: 260, y: 16}, {x: 286, y: 17}, 
+                {x: 288, y: 16}, {x: 352, y: 22}, {x: 352, y: 20}, {x: 380, y: 22}, 
+                {x: 390, y: 24}, {x: 472, y: 28}, {x: 490, y: 30}
+            ]
+        },
+        2: {
+            title: "Group 2",
+            scenario: "The table shows the number of days absent and the student's final grade.",
+            xLabel: "Days Absent",
+            yLabel: "Final Grade",
+            data: [
+                {x: 1, y: 95}, {x: 3, y: 93}, {x: 3, y: 93}, {x: 5, y: 88}, 
+                {x: 5, y: 88}, {x: 7, y: 85}, {x: 8, y: 82}, {x: 11, y: 75}, 
+                {x: 11, y: 77}, {x: 11, y: 77}, {x: 11, y: 76}, {x: 13, y: 74}, 
+                {x: 14, y: 69}, {x: 14, y: 69}, {x: 15, y: 68}
+            ]
+        },
+        3: {
+            title: "Group 3",
+            scenario: "The table shows the temperature (°C) and the daily sales of Halo-Halo (in Pesos).",
+            xLabel: "Temp (°C)",
+            yLabel: "Sales (₱)",
+            data: [
+                {x: 27, y: 525}, {x: 30, y: 838}, {x: 28, y: 1255}, {x: 27, y: 2414}, 
+                {x: 30, y: 2331}, {x: 31, y: 2237}, {x: 30, y: 2479}, {x: 32, y: 1559}, 
+                {x: 34, y: 3785}, {x: 34, y: 4757}, {x: 36, y: 3738}, {x: 37, y: 3112}, 
+                {x: 38, y: 2705}, {x: 37, y: 3516}, {x: 38, y: 3952}
+            ]
+        },
+        4: {
+            title: "Group 4",
+            scenario: "The table shows the heart rate (beats per minute) and the score out of 20 in a test.",
+            xLabel: "Heart Rate (bpm)",
+            yLabel: "Score (/20)",
+            data: [
+                {x: 71, y: 19}, {x: 62, y: 20}, {x: 66, y: 16}, {x: 72, y: 15}, 
+                {x: 71, y: 13}, {x: 78, y: 20}, {x: 81, y: 14}, {x: 88, y: 12}, 
+                {x: 95, y: 12}, {x: 93, y: 15}, {x: 94, y: 13}, {x: 86, y: 9}, 
+                {x: 98, y: 10}, {x: 99, y: 11}, {x: 98, y: 7}
+            ]
+        },
+        5: {
+            title: "Group 5",
+            scenario: "The table shows the number of hours studied and the exam score percentage.",
+            xLabel: "Hours Studied",
+            yLabel: "Score (%)",
+            data: [
+                {x: 1.9, y: 82}, {x: 2.1, y: 47}, {x: 0, y: 74}, {x: 3.8, y: 69}, 
+                {x: 1.9, y: 41}, {x: 6.6, y: 71}, {x: 3.4, y: 73}, {x: 5.3, y: 40}, 
+                {x: 3, y: 40}, {x: 3.8, y: 97}, {x: 10, y: 84}, {x: 8.9, y: 96}, 
+                {x: 7.2, y: 79}, {x: 7.2, y: 88}, {x: 8.9, y: 73}
+            ]
+        },
+        6: {
+            title: "Group 6",
+            scenario: "The table shows the age of a smartphone (years) and its resale price (in Pesos).",
+            xLabel: "Age (Years)",
+            yLabel: "Price (₱)",
+            data: [
+                {x: 1, y: 17683}, {x: 1, y: 19951}, {x: 1, y: 19069}, {x: 2, y: 25000}, 
+                {x: 2, y: 11609}, {x: 3, y: 25000}, {x: 4, y: 5330}, {x: 4, y: 5575}, 
+                {x: 4, y: 17402}, {x: 4, y: 2000}, {x: 4, y: 18535}, {x: 5, y: 13605}, 
+                {x: 5, y: 12298}, {x: 5, y: 3379}, {x: 6, y: 15934}
+            ]
+        }
+    };
+
+    let myChart = null;
+
+    function getInterpretation(r) {
+        if (r >= 0.75 && r <= 1.0) return { text: "Strong Positive", class: "strong-pos" };
+        if (r >= 0.50 && r < 0.75) return { text: "Moderate Positive", class: "mod-pos" };
+        if (r >= 0.25 && r < 0.50) return { text: "Weak Positive", class: "weak-pos" };
+        if (r >= -0.24 && r < 0.25) return { text: "No Linear Association", class: "no-assoc" };
+        if (r >= -0.49 && r < -0.24) return { text: "Weak Negative", class: "weak-neg" };
+        if (r >= -0.74 && r < -0.49) return { text: "Moderate Negative", class: "mod-neg" };
+        if (r >= -1.0 && r < -0.74) return { text: "Strong Negative", class: "strong-neg" };
+        return { text: "Error in Range", class: "" };
+    }
+
+    function calculateStats(data) {
+        let n = data.length;
+        let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0, sumYY = 0;
+
+        let tableRows = data.map(pt => {
+            let xx = pt.x * pt.x;
+            let yy = pt.y * pt.y;
+            let xy = pt.x * pt.y;
+            
+            sumX += pt.x;
+            sumY += pt.y;
+            sumXX += xx;
+            sumYY += yy;
+            sumXY += xy;
+
+            return `<tr>
+                <td>${pt.x}</td>
+                <td>${pt.y}</td>
+                <td>${xx.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2})}</td>
+                <td>${yy.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2})}</td>
+                <td>${xy.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2})}</td>
+            </tr>`;
+        }).join('');
+
+        // Pearson Calculation
+        let numerator = (n * sumXY) - (sumX * sumY);
+        let demX = (n * sumXX) - (sumX * sumX);
+        let demY = (n * sumYY) - (sumY * sumY);
+        let denominator = Math.sqrt(demX * demY);
+        let r = numerator / denominator;
+
+        // Regression Line (Least Squares) y = mx + b
+        // m = (n*SumXY - SumX*SumY) / (n*SumXX - SumX^2)
+        let m = numerator / demX;
+        let b = (sumY - (m * sumX)) / n;
+
+        return {
+            n, sumX, sumY, sumXY, sumXX, sumYY, tableRows, r, m, b
+        };
+    }
+
+    function loadGroup() {
+        const groupId = document.getElementById('groupSelect').value;
+        const group = db[groupId];
+        const stats = calculateStats(group.data);
+        const interp = getInterpretation(stats.r);
+
+        const contentDiv = document.getElementById('content');
+        
+        // Prepare Line Coordinates (Min X and Max X)
+        const xValues = group.data.map(p => p.x);
+        const minX = Math.min(...xValues);
+        const maxX = Math.max(...xValues);
+        const lineStart = { x: minX, y: stats.m * minX + stats.b };
+        const lineEnd = { x: maxX, y: stats.m * maxX + stats.b };
+
+        contentDiv.innerHTML = `
+            <div class="full-width">
+                <div class="scenario-box">
+                    <h3>${group.title} Scenario</h3>
+                    <p>${group.scenario}</p>
+                </div>
+            </div>
+
+            <!-- Left Column: Table -->
+            <div>
+                <h3>Manila Paper 2: Computation Table</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>X</th>
+                            <th>Y</th>
+                            <th>X²</th>
+                            <th>Y²</th>
+                            <th>X*Y</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${stats.tableRows}
+                        <tr class="sum-row">
+                            <td>ΣX = ${stats.sumX.toLocaleString()}</td>
+                            <td>ΣY = ${stats.sumY.toLocaleString()}</td>
+                            <td>ΣX² = ${stats.sumXX.toLocaleString()}</td>
+                            <td>ΣY² = ${stats.sumYY.toLocaleString()}</td>
+                            <td>ΣXY = ${stats.sumXY.toLocaleString()}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Right Column: Calculation, Graph, Interpretation -->
+            <div>
+                <h3>Calculation Steps</h3>
+                <div class="formula-box">
+                    <div><strong>Formula:</strong></div>
+                    <div class="fraction">
+                        <span class="top">n(Σxy) - (Σx)(Σy)</span>
+                        <span class="bottom">√[n(Σx²) - (Σx)²][n(Σy²) - (Σy)²]</span>
+                    </div>
+                    <br><br>
+                    <div><strong>Substitution:</strong></div>
+                    <div style="font-family: monospace; white-space: pre-wrap;">
+r = (${stats.n}(${stats.sumXY}) - (${stats.sumX})(${stats.sumY})) 
+    --------------------------------------------------
+    √([${stats.n}(${stats.sumXX}) - (${stats.sumX})²] * [${stats.n}(${stats.sumYY}) - (${stats.sumY})²])
+                    </div>
+                </div>
+
+                <div class="result-card" style="margin-top: 20px;">
+                    <div>Computed r value:</div>
+                    <div class="r-value">r = ${stats.r.toFixed(4)}</div>
+                    <div class="interpretation ${interp.class}">
+                        Interpretation: ${interp.text}
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px;">
+                    <h3>Manila Paper 1: Scatter Plot & Line of Best Fit</h3>
+                    <div class="chart-container">
+                        <canvas id="scatterChart"></canvas>
+                    </div>
+                    <p style="text-align:center; font-size: 0.9em; color: #7f8c8d;">
+                        Equation of Line: Y = ${stats.m.toFixed(2)}X + ${stats.b.toFixed(2)}
+                    </p>
+                </div>
+            </div>
+        `;
+
+        renderChart(group, lineStart, lineEnd);
+    }
+
+    function renderChart(group, lineStart, lineEnd) {
+        const ctx = document.getElementById('scatterChart').getContext('2d');
+        
+        if (myChart) {
+            myChart.destroy();
+        }
+
+        myChart = new Chart(ctx, {
+            type: 'scatter',
+            data: {
+                datasets: [
+                    {
+                        label: 'Data Points',
+                        data: group.data,
+                        backgroundColor: '#3498db',
+                        borderColor: '#2980b9',
+                        pointRadius: 6
+                    },
+                    {
+                        type: 'line',
+                        label: 'Line of Best Fit',
+                        data: [lineStart, lineEnd],
+                        borderColor: '#e74c3c',
+                        borderWidth: 2,
+                        fill: false,
+                        pointRadius: 0
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        type: 'linear',
+                        position: 'bottom',
+                        title: {
+                            display: true,
+                            text: group.xLabel
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: group.yLabel
+                        }
+                    }
+                },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `(${context.raw.x}, ${context.raw.y})`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Load Group 1 by default
+    window.onload = loadGroup;
+
+</script>
+
+</body>
+</html>
